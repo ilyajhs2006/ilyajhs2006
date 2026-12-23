@@ -64,3 +64,22 @@ jobs:
               keys.append(f"{dist[i] / total:.5f}")
 
           path = "M" + " L".join(f"{x} {y}" for x, y, n in cells)
+          out.append(f'<g><animateMotion path="{path}" dur="{dur}" repeatCount="indefinite"/>'
+                     f'<g><animateTransform attributeName="transform" type="scale" values="{";".join(face) or "1 1"}" keyTimes="{";".join(keys) or "0"}" calcMode="discrete" dur="{dur}" repeatCount="indefinite"/>'
+                     '<path d="M-9 0 L-22 -10 L-19 0 L-22 10 Z" fill="#f08a24"/>'
+                     '<ellipse rx="14" ry="9" fill="#ffa63d"/>'
+                     '<circle cx="6" cy="-2" r="3" fill="#fff"/><circle cx="7" cy="-2" r="1.5" fill="#000"/></g></g>')
+          for i, x in enumerate(range(60, width - 20, 140)):
+              out.append(f'<circle cx="{x}" cy="180" r="{3 + i % 3}" fill="#7fc8e8" opacity="0.7">'
+                         f'<animate attributeName="cy" values="175;10" dur="{5 + i % 4}s" repeatCount="indefinite"/></circle>')
+          out.append('</svg>')
+          open("fish.svg", "w").write("".join(out))
+          PY
+          python3 /tmp/fish.py
+      - name: Save
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add fish.svg
+          git commit -m "update fish" || exit 0
+          git push
